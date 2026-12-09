@@ -5,7 +5,12 @@ const resendKey = process.env.RESEND_API_KEY!;
 
 export const resend = resendKey ? new Resend(resendKey) : null;
 
-export async function sendEmail({ to, subject, html }: { to: string, subject: string, html: string }) {
+const SNOW_FROM = 'Snow Report <report@updates.valleyviewvt.com>'; // Must match verified subdomain
+
+// `from` and `unsubscribe` let other lists (e.g. the Valley Calendar) reuse this sender with their own name and unsubscribe link.
+export async function sendEmail({ to, subject, html, from = SNOW_FROM, unsubscribe }:
+    { to: string, subject: string, html: string, from?: string, unsubscribe?: string }) {
+    const listUnsub = unsubscribe ?? unsubscribeUrl(to);
     if (!resend) {
         console.log(`[MOCK EMAIL] To: ${to} | Subject: ${subject}`);
         return { success: true, id: 'mock-id' };
@@ -13,13 +18,13 @@ export async function sendEmail({ to, subject, html }: { to: string, subject: st
 
     try {
         const { data, error } = await resend.emails.send({
-            from: 'Snow Report <report@updates.valleyviewvt.com>', // Must match verified subdomain
+            from,
             to,
             subject,
             html,
             // RFC 8058 one-click unsubscribe (Gmail/Yahoo bulk-sender requirement); provider POSTs to this URL.
             headers: {
-                'List-Unsubscribe': `<${unsubscribeUrl(to)}>`,
+                'List-Unsubscribe': `<${listUnsub}>`,
                 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
             },
         });
