@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
 // Thursday-morning "This Weekend in the Valley" send (vercel.json cron). Auth: Bearer CRON_SECRET.
-// ?preview=1 returns the email HTML without sending. ?to=<address> sends one copy to that address only (testing).
+// ?preview=1 returns the email HTML without sending. ?link=confirm|unsubscribe&for=<email> returns a signed link. ?to=<address> sends one copy to that address only (testing).
 // Skips anyone already sent to in the last 5 days, so a retried cron never double-sends.
 
 export async function GET(request: Request) {
@@ -15,6 +15,12 @@ export async function GET(request: Request) {
         return new NextResponse('Unauthorized', { status: 401 });
     }
     const q = new URL(request.url).searchParams;
+    // Admin helper (same auth): ?link=confirm|unsubscribe&for=<email> returns that subscriber's signed link, for support and testing.
+    const linkFor = q.get('for'), linkKind = q.get('link');
+    if (linkFor) {
+        if (linkKind !== 'confirm' && linkKind !== 'unsubscribe') return NextResponse.json({ error: 'link must be confirm or unsubscribe' }, { status: 400 });
+        return NextResponse.json({ url: calLink(linkKind, linkFor) });
+    }
     try {
         const data = await fetchCalendar();
         if (q.get('preview')) {
