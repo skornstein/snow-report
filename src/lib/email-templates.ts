@@ -13,6 +13,14 @@ const STAY_CTA = `
                 <a href="https://www.valleyviewvt.com/?utm_source=snow-report-email&amp;utm_medium=email&amp;utm_campaign=daily-snow-report" style="display: inline-block; margin-top: 12px; background-color: #0A84FF; color: #ffffff; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 14px;">Check availability</a>
             </div>`;
 
+// Events calendar line shown above the booking prompt in the daily report emails (added 2026-12-09).
+// Links to the "This Weekend" box and the Thursday email signup on the valleyviewvt.com events calendar.
+const CAL_URL = 'https://www.valleyviewvt.com/mount-snow-events-calendar/?utm_source=snow-report-email&amp;utm_medium=email&amp;utm_campaign=daily-snow-report&amp;utm_content=events-line';
+const EVENTS_LINE = `
+            <div style="margin: 0 32px 20px; font-size: 14px; line-height: 1.55; color: #475569; text-align: center;">
+                📅 Heading up this weekend? See <a href="${CAL_URL}#this-weekend" style="color: #0A84FF; font-weight: 700; text-decoration: none;">what's on in Dover &amp; Wilmington</a>, or <a href="${CAL_URL}#subscribe" style="color: #0A84FF; text-decoration: none;">get the weekend list by email</a> every Thursday.
+            </div>`;
+
 // Simple HTML Email Generator
 // In a production app, we might use React Email, but string interpolation works fine for this structure.
 
@@ -83,6 +91,7 @@ export function generateSingleResortEmail(data: MountainData, unsubscribeUrl: st
                     <a href="${mountain.url}" class="btn">View Full Report</a>
                 </div>
             </div>
+            ${EVENTS_LINE}
             ${STAY_CTA}
             <div class="footer">
                 Sent with 💙 from Valley View Villa<br>
@@ -195,6 +204,7 @@ export function generateGenMultiResortEmail(resorts: MountainData[], unsubscribe
                 `}).join('')}
 
             </div>
+            ${EVENTS_LINE}
             ${STAY_CTA}
             <div class="footer">
                 Sent with 💙 from Valley View Villa<br>
